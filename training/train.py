@@ -24,10 +24,12 @@ def pretrain(device: str = "cpu") -> str:
     tokenizer = Tokenizer(representation=C.MODEL.representation)
     tokenizer.fit(smiles)
     tokenizer.save(C.PATHS.vocab_file)
-    print(f"[vocab] size={tokenizer.vocab_size} → {C.PATHS.vocab_file}")
+    print(f"[vocab] size={tokenizer.vocab_size} -> {C.PATHS.vocab_file}")
 
-    ds = MolDataset(smiles, tokenizer, C.MODEL.max_len, C.MODEL.property_names)
-    print(f"[data] kept {len(ds)} usable examples")
+    stem = os.path.splitext(os.path.basename(C.PATHS.data_file))[0]
+    cache_path = os.path.join("data", f"{stem}_maxlen{C.MODEL.max_len}_cache.pt")
+    ds = MolDataset(smiles, tokenizer, C.MODEL.max_len, C.MODEL.property_names, cache_path=cache_path)
+    print(f"[data] kept {len(ds):,} usable examples")
     loader = DataLoader(ds, batch_size=C.TRAIN.batch_size, shuffle=True, collate_fn=collate, drop_last=True)
 
     model = AECVAE(C.MODEL, tokenizer.vocab_size, tokenizer.pad_id).to(device)
@@ -57,7 +59,7 @@ def pretrain(device: str = "cpu") -> str:
 
     os.makedirs(os.path.dirname(C.PATHS.pretrain_ckpt), exist_ok=True)
     torch.save({"model": model.state_dict(), "vocab_size": tokenizer.vocab_size, "pad_id": tokenizer.pad_id}, C.PATHS.pretrain_ckpt)
-    print(f"[ckpt] saved → {C.PATHS.pretrain_ckpt}")
+    print(f"[ckpt] saved -> {C.PATHS.pretrain_ckpt}")
     return C.PATHS.pretrain_ckpt
 
 

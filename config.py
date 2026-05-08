@@ -22,7 +22,7 @@ class ModelConfig:
 class TrainConfig:
     batch_size: int = 64
     lr: float = 3e-4
-    epochs: int = 30
+    epochs: int = 1
     grad_clip: float = 5.0
     # KL / β-TCVAE coefficients (Chen et al. 2018 decomposition)
     beta_mi: float = 1.0                     # weight on index-code MI term
@@ -61,7 +61,7 @@ class GenerateConfig:
 
 @dataclass
 class Paths:
-    data_file: str = "data/moses_train.smi"
+    data_file: str = "data/zinc250k.smi"
     vocab_file: str = "checkpoints/vocab.json"
     pretrain_ckpt: str = "checkpoints/aecvae_pretrain.pt"
     rl_ckpt: str = "checkpoints/aecvae_rl.pt"

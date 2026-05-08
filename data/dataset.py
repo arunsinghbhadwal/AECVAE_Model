@@ -1,5 +1,10 @@
-"""Dataset wrapper: SMILES file → tokenized tensors + normalized properties."""
-from typing import List, Sequence
+"""Dataset wrapper: SMILES file -> tokenized tensors + normalized properties.
+
+Computed examples (token IDs + RDKit properties) are cached to disk so that
+RDKit property computation only runs once per (data_file, max_len, vocab) combo.
+"""
+import os
+from typing import List, Optional, Sequence
 
 import numpy as np
 import torch
@@ -26,20 +31,34 @@ class MolDataset(Dataset):
         tokenizer: Tokenizer,
         max_len: int,
         property_names: Sequence[str],
+        cache_path: Optional[str] = None,
     ):
         self.tokenizer = tokenizer
         self.max_len = max_len
         self.property_names = list(property_names)
-        self.examples = []
-        for smi in smiles:
-            ids, length = tokenizer.encode(smi, max_len)
-            if not ids:
-                continue
-            props = compute_properties(smi, self.property_names)
-            if props is None:
-                continue
-            props = normalize_props(props, self.property_names)
-            self.examples.append((np.asarray(ids, dtype=np.int64), length, props, smi))
+
+        if cache_path and os.path.exists(cache_path):
+            print(f"[data] loading cached dataset from {cache_path} ...")
+            data = torch.load(cache_path, weights_only=False)
+            self.examples = data["examples"]
+            print(f"[data] loaded {len(self.examples):,} examples from cache")
+        else:
+            print("[data] computing properties (first run — will cache for next time) ...")
+            self.examples = []
+            for smi in smiles:
+                ids, length = tokenizer.encode(smi, max_len)
+                if not ids:
+                    continue
+                props = compute_properties(smi, self.property_names)
+                if props is None:
+                    continue
+                props = normalize_props(props, self.property_names)
+                self.examples.append((np.asarray(ids, dtype=np.int64), length, props, smi))
+
+            if cache_path:
+                os.makedirs(os.path.dirname(cache_path) or ".", exist_ok=True)
+                torch.save({"examples": self.examples}, cache_path)
+                print(f"[data] cached {len(self.examples):,} examples -> {cache_path}")
 
     def __len__(self) -> int:
         return len(self.examples)

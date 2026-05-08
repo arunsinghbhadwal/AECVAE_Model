@@ -69,7 +69,7 @@ def rl_finetune(model, tokenizer, device: str = "cpu", target_props: torch.Tenso
 
         objectives = np.stack(objectives, axis=0)
         rewards_v = pareto_rank_reward(objectives)
-        # Map back to full batch (invalid → 0 reward)
+        # Map back to full batch (invalid -> 0 reward)
         rewards = torch.zeros(rl.rollouts_per_step, device=device)
         for j, idx in enumerate(valid_idx):
             rewards[idx] = float(rewards_v[j])
@@ -98,5 +98,5 @@ def rl_finetune(model, tokenizer, device: str = "cpu", target_props: torch.Tenso
     torch.save({"model": model.state_dict(),
                 "vocab_size": model.encoder.embed.num_embeddings,
                 "pad_id": model.pad_id}, C.PATHS.rl_ckpt)
-    print(f"[ckpt] saved → {C.PATHS.rl_ckpt}")
+    print(f"[ckpt] saved -> {C.PATHS.rl_ckpt}")
     return C.PATHS.rl_ckpt

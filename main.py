@@ -67,7 +67,7 @@ def cmd_generate(args):
     out_path = os.path.join(C.PATHS.output_dir, "generated.smi")
     with open(out_path, "w") as f:
         f.write("\n".join(smis))
-    print(f"[gen] wrote {len(smis)} samples → {out_path} (ckpt={ckpt})")
+    print(f"[gen] wrote {len(smis)} samples -> {out_path} (ckpt={ckpt})")
     rep = report(smis, reference=read_smiles_file(C.PATHS.data_file))
     print("[metrics]", json.dumps(rep, indent=2))
 
@@ -111,7 +111,7 @@ def cmd_traverse(args):
     )
     print(f"[traverse] dim={args.dim}")
     for v, smis in sweeps:
-        print(f"  z[{args.dim}]={v:+.2f} → {smis[0]}")
+        print(f"  z[{args.dim}]={v:+.2f} -> {smis[0]}")
 
 
 def main():
